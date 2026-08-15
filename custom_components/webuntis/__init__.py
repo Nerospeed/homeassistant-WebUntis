@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from collections.abc import Mapping
@@ -26,6 +27,7 @@ from webuntis import errors
 from .utils.web_untis_extended import ExtendedSession
 from .utils.homework import return_homework_events
 from .utils.exams import return_exam_events
+from .utils.classreg import return_classreg_events
 from .utils.web_untis import get_lesson_name
 
 
@@ -38,6 +40,7 @@ from .const import (
     SIGNAL_NAME_PREFIX,
     NAME_EVENT_LESSON_CHANGE,
     NAME_EVENT_HOMEWORK,
+    NAME_EVENT_CLASSREG,
 )
 from .notify import *
 from .services import async_setup_services
@@ -206,6 +209,11 @@ class WebUntis:
 
         self.invalid_subjects = config.options["invalid_subjects"]
 
+        self.classreg_enabled = config.options.get("classreg_enabled", False)
+        self.classreg_scan_interval = (
+            config.options.get("classreg_scan_interval", 3) * 60
+        )
+
         self.notify_config = {}
 
         self.notify_config = config.options.get("notify_config")
@@ -240,6 +248,9 @@ class WebUntis:
         self.calendar_homework = []
         self.calendar_homework_ids = []
         self.calendar_homework_ids_setup = False
+        self.classreg_events = []
+        self.classreg_ids = []
+        self.classreg_ids_setup = False
         self.next_day_json = None
         self.day_json = None
         self.today = [None, None]
@@ -260,6 +271,14 @@ class WebUntis:
 
         self.lesson_change_callback = None
         self.homework_change_callback = None
+        self.classreg_change_callback = None
+
+        self._stop_periodic_update_classreg: CALLBACK_TYPE | None = None
+
+        # Guards the shared session/login state (self.session, self.updating)
+        # between the main update cycle and the faster classreg cycle, since
+        # both may otherwise run concurrently as independent timers.
+        self._update_lock = asyncio.Lock()
 
     def event_entity_listen(self, callback, id) -> None:
         """Listen for lesson change events."""
@@ -267,6 +286,8 @@ class WebUntis:
             self.lesson_change_callback = callback
         elif id == NAME_EVENT_HOMEWORK:
             self.homework_change_callback = callback
+        elif id == NAME_EVENT_CLASSREG:
+            self.classreg_change_callback = callback
 
     def start_periodic_update(self) -> None:
         """Start periodic execution of update method."""
@@ -274,16 +295,26 @@ class WebUntis:
             self._hass, self.async_update, timedelta(seconds=SCAN_INTERVAL)
         )
 
+        if self.classreg_enabled and self.timetable_source != "teacher":
+            self._stop_periodic_update_classreg = async_track_time_interval(
+                self._hass,
+                self.async_update_classreg,
+                timedelta(seconds=self.classreg_scan_interval),
+            )
+
     def stop_periodic_update(self) -> None:
         """Stop periodic execution of update method."""
         if self._stop_periodic_update:
             self._stop_periodic_update()
+        if self._stop_periodic_update_classreg:
+            self._stop_periodic_update_classreg()
 
     # pylint: disable=unused-argument
     async def async_update(self, now: datetime | None = None) -> None:
         """Get server data from 3rd party library and update properties."""
 
-        await self._async_status_request()
+        async with self._update_lock:
+            await self._async_status_request()
 
         # Notify sensors about new data.
         async_dispatcher_send(self._hass, self.signal_name)
@@ -1285,6 +1316,96 @@ class WebUntis:
 
         self.event_list_old = self.event_list
         self.unfiltered_event_list_old = self.unfiltered_event_list
+
+    # pylint: disable=unused-argument
+    async def async_update_classreg(self, now: datetime | None = None) -> None:
+        """Fetch classreg (class register) remarks and notify about new entries.
+
+        Runs on its own, faster timer but reuses the shared login/session
+        (see webuntis_login/webuntis_logout and self.updating) instead of
+        opening a second WebUntis session.
+        """
+        if not self.classreg_enabled:
+            return
+
+        async with self._update_lock:
+            login_error = await self._hass.async_add_executor_job(self.webuntis_login)
+            if login_error:
+                return
+
+            try:
+                classreg_events = await self._hass.async_add_executor_job(
+                    return_classreg_events, self
+                )
+            except OSError as error:
+                classreg_events = None
+
+                _LOGGER.warning(
+                    "Updating the property classreg_events of '%s@%s' failed - OSError: %s",
+                    self.school,
+                    self.username,
+                    error,
+                )
+            except Exception as error:
+                classreg_events = None
+
+                _LOGGER.warning(
+                    "Updating the property classreg_events of '%s@%s' failed - %s",
+                    self.school,
+                    self.username,
+                    error,
+                )
+
+            if classreg_events is not None:
+                self.classreg_events = classreg_events
+
+                new_ids = [event["key"] for event in classreg_events]
+
+                if not self.classreg_ids_setup:
+                    # First run after (re)start: only seed the known entries so
+                    # we don't send notifications for entries that already
+                    # existed.
+                    self.classreg_ids_setup = True
+                else:
+                    new_entries = [
+                        event
+                        for event in classreg_events
+                        if event["key"] not in self.classreg_ids
+                    ]
+
+                    for event in new_entries:
+                        if self.classreg_change_callback:
+                            self.classreg_change_callback(
+                                "classreg", {"classreg_data": event}
+                            )
+
+                        for service in self.notify_config.values():
+                            if "classreg" in service.get("options", []):
+                                data = {
+                                    "data": service.get("data", {}),
+                                    "target": service.get("target", {}),
+                                }
+
+                                dic, notify_data = get_notification_data_classreg(
+                                    event, service, self.title, self
+                                )
+
+                                for key, value in notify_data.items():
+                                    data["data"][key] = value
+
+                                data.update(dic)
+
+                                await async_notify(
+                                    self._hass,
+                                    service_id=service["entity_id"],
+                                    data=data,
+                                )
+
+                self.classreg_ids = new_ids
+
+                async_dispatcher_send(self._hass, self.signal_name)
+
+            await self._hass.async_add_executor_job(self.webuntis_logout)
 
 
 class WebUntisEntity(Entity):
