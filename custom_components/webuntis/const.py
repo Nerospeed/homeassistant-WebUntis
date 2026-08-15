@@ -21,10 +21,13 @@ DEFAULT_OPTIONS = {
     "notify_config": {},
     "invalid_subjects": False,
     "exclude_filter_comparison": False,
+    "classreg_enabled": False,
+    "classreg_scan_interval": 3,
 }
 
 NOTIFY_OPTIONS = [
     "homework",
+    "classreg",
     "cancelled",
     "rooms",
     "teachers",
@@ -46,16 +49,20 @@ ICON_CALENDAR_HOMEWORK = "mdi:home-edit"
 ICON_CALENDAR_EXAM = "mdi:pen"
 ICON_EVENT_LESSNON_CHANGE = "mdi:calendar-clock"
 ICON_EVENT_HOMEWORK = "mdi:home-edit"
+ICON_SENSOR_CLASSREG = "mdi:notebook-edit"
+ICON_EVENT_CLASSREG = "mdi:notebook-edit"
 
 NAME_SENSOR_NEXT_CLASS = "next_class"
 NAME_SENSOR_NEXT_LESSON_TO_WAKE_UP = "next_lesson_to_wake_up"
 NAME_SENSOR_TODAY_START = "today_school_start"
 NAME_SENSOR_TODAY_END = "today_school_end"
+NAME_SENSOR_CLASSREG = "classreg"
 NAME_CALENDAR = "calendar"
 NAME_CALENDAR_HOMEWORK = "homework"
 NAME_CALENDAR_EXAM = "exam"
 NAME_EVENT_LESSON_CHANGE = "lesson_change"
 NAME_EVENT_HOMEWORK = "new_homework"
+NAME_EVENT_CLASSREG = "new_classreg_entry"
 
 
 SCAN_INTERVAL = 10 * 60  # 10min
@@ -66,3 +73,7 @@ DAYS_TO_FUTURE = 30
 
 # Homework
 DAYS_TO_CHECK = 30
+
+# Classreg (class register remarks)
+DAYS_TO_CHECK_CLASSREG = 30
+CLASSREG_SCAN_INTERVAL_DEFAULT = 3 * 60  # 3min
