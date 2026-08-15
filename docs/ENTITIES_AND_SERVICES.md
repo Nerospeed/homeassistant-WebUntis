@@ -18,10 +18,21 @@ Replace `<name>` with your actual WebUntis integration device name.
 | `calendar.<name>_homework`             | `calendar.<name>_hausaufgaben`               |
 | `event.<name>_lesson_change`           | `event.<name>_stundenanderung`               |
 | `event.<name>_new_homework`            | `event.<name>_neue_hausaufgabe`              |
+| `sensor.<name>_classreg`               | `sensor.<name>_klassenbuch`                  |
+| `event.<name>_new_classreg_entry`      | `event.<name>_neuer_klassenbuch_eintrag`     |
 
 > ⚠️ **Important:**  
 > The **Exam Calendar** and **Homework Calendar** are **not available when using a parent account**.  
-> Please use a **student account** to access exams and homework.
+> Please use a **student account** to access exams and homework.  
+> The **Class Register** sensor and event are only created when `classreg_enabled` is turned on in the options (see [Optional Configurations](OPTIONAL_CONFIGURATIONS.md#class-register-options)), and are not available when using a `teacher` timetable source.
+
+---
+
+## Class Register (Classreg)
+
+The `sensor.<name>_classreg` entity shows the most recent class register remark (e.g. a late arrival or a behaviour note) as its state, with the full list of currently known remarks available in the `entries` attribute. Each entry contains `student`, `subject`, `date`, `reason`, `text`, and `category`.
+
+The `event.<name>_new_classreg_entry` entity fires an `classreg` event whenever a new remark is detected, with the remark data available as event attributes - useful for automations (e.g. sending a push notification, not just an email via the built-in notify options).
 
 ---
 

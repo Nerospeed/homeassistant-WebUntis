@@ -35,6 +35,17 @@ Control how the lesson name is displayed.
 | lesson_add_teacher            | Show the teacher's name for selected subjects. | `None`  |
 | lesson_compacting_tolerance   | Break (in minutes) between lessons for merge.  |  `0`    |
 
+### Class Register Options
+
+Fetch class register remarks (e.g. late arrivals, positive/negative behaviour notes) and enable the corresponding sensor/event entity so they can be shown and notified about. See [Entities & Services](ENTITIES_AND_SERVICES.md) for the resulting entities, and select `classreg` under Notification Options to be notified about new entries.
+
+| Option                 | Description                                                          | Default |
+| :---------------------- | :-------------------------------------------------------------------- | :------ |
+| classreg_enabled        | Enable fetching class register remarks.                              | `False` |
+| classreg_scan_interval  | How often (in minutes) to check for new remarks, 1-15.               | `3`     |
+
+> ⚠️ Class register remarks are per-student data and depend on the WebUntis account's rights - they may not be available for every account/timetable source combination, and are not available when using a `teacher` timetable source.
+
 ### Notification Options
 
 Configure how lesson change notifications are sent.

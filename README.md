@@ -21,6 +21,7 @@
 | 🔔 **Lesson Change Notifications** | Get notified for cancellations, room changes, teacher changes, and lesson swaps. | [Notification Options](docs/OPTIONAL_CONFIGURATIONS.md#notification-options) |
 | 📝 **Fetch Lessons Service** | Request lessons for a specific date range. | [`webuntis.get_timetable`](docs/ENTITIES_AND_SERVICES.md#-webuntisget_timetable) |
 | 📊 **Count Lessons Service** | Count lessons by subject within a given date range. | [`webuntis.count_lessons`](docs/ENTITIES_AND_SERVICES.md#-webuntiscount_lessons) |
+| 📓 **Class Register Remarks** | Fetch class register remarks (e.g. late arrivals, behaviour notes) and get notified about new entries. | [Optional Configurations](docs/OPTIONAL_CONFIGURATIONS.md#class-register-options) |
 
 
 ---
