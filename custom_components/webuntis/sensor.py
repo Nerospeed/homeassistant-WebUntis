@@ -12,10 +12,12 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import WebUntis, WebUntisEntity
 from .const import (
     DOMAIN,
+    ICON_SENSOR_CLASSREG,
     ICON_SENSOR_NEXT_CLASS,
     ICON_SENSOR_NEXT_LESSON_TO_WAKE_UP,
     ICON_SENSOR_TODAY_END,
     ICON_SENSOR_TODAY_START,
+    NAME_SENSOR_CLASSREG,
     NAME_SENSOR_NEXT_CLASS,
     NAME_SENSOR_NEXT_LESSON_TO_WAKE_UP,
     NAME_SENSOR_TODAY_END,
@@ -38,6 +40,9 @@ async def async_setup_entry(
         WebUntisToayStart(server),
         WebUntisToayEnd(server),
     ]
+
+    if server.classreg_enabled and server.timetable_source != "teacher":
+        entities.append(WebUntisClassRegSensor(server))
 
     # Add sensor entities.
     async_add_entities(entities, True)
@@ -155,3 +160,35 @@ class WebUntisToayEnd(WebUntisSensorEntity):
     async def async_update(self) -> None:
         """Update sensor data."""
         self._attr_native_value = self._server.today[-1]
+
+
+class WebUntisClassRegSensor(WebUntisSensorEntity):
+    """Representation of a Web Untis classreg (class register remarks) sensor."""
+
+    def __init__(self, server: WebUntis) -> None:
+        """Initialize sensor."""
+        super().__init__(
+            server=server,
+            name=NAME_SENSOR_CLASSREG,
+            icon=ICON_SENSOR_CLASSREG,
+        )
+        self._attr_extra_state_attributes = {"entries": []}
+
+    @property
+    def available(self) -> bool:
+        """Return sensor availability."""
+        return True
+
+    async def async_update(self) -> None:
+        """Update sensor data."""
+        entries = self._server.classreg_events
+
+        if entries:
+            latest = entries[-1]
+            subject = latest.get("subject") or "Unknown Subject"
+            text = latest.get("text") or ""
+            self._attr_native_value = f"{subject}: {text[:50]}"
+        else:
+            self._attr_native_value = None
+
+        self._attr_extra_state_attributes = {"entries": entries}

@@ -12,6 +12,8 @@ from .const import (
     NAME_EVENT_LESSON_CHANGE,
     ICON_EVENT_HOMEWORK,
     NAME_EVENT_HOMEWORK,
+    ICON_EVENT_CLASSREG,
+    NAME_EVENT_CLASSREG,
 )
 
 
@@ -25,6 +27,8 @@ async def async_setup_entry(
     entities = [LessonChangeEventEntity(server)]
     if server.timetable_source != "teacher":
         entities.append(HomeworkEventEntity(server))
+        if server.classreg_enabled:
+            entities.append(ClassRegEventEntity(server))
     async_add_entities(
         entities,
         True,
@@ -84,4 +88,16 @@ class HomeworkEventEntity(BaseUntisEventEntity):
             name=NAME_EVENT_HOMEWORK,
             icon=ICON_EVENT_HOMEWORK,
             event_types=["homework"],
+        )
+
+
+class ClassRegEventEntity(BaseUntisEventEntity):
+    """Event entity for new classreg (class register remark) entries."""
+
+    def __init__(self, server) -> None:
+        super().__init__(
+            server=server,
+            name=NAME_EVENT_CLASSREG,
+            icon=ICON_EVENT_CLASSREG,
+            event_types=["classreg"],
         )

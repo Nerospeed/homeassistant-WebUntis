@@ -254,6 +254,78 @@ Due Date: {parameters["due_date"]}"""
     }, data
 
 
+def get_notification_data_classreg(parameters, service, entry_title, server):
+    message = ""
+    title = ""
+    data = {}
+    result = {}
+
+    subject = parameters.get("subject") or "Unknown Subject"
+    student = parameters.get("student")
+
+    template = service.get("template", TEMPLATE_OPTIONS[0])
+
+    if template in ("message_title", "message"):
+        title = f"WebUntis ({entry_title}) - Classreg: {subject}"
+        result["title"] = title
+        message_lines = []
+        if student:
+            message_lines.append(f"Student: {student}")
+        message_lines.append(f"Subject: {subject}")
+        if parameters.get("category"):
+            message_lines.append(f"Category: {parameters['category']}")
+        if parameters.get("reason"):
+            message_lines.append(f"Reason: {parameters['reason']}")
+        if parameters.get("date"):
+            message_lines.append(f"Date: {parameters['date']}")
+        if parameters.get("text"):
+            message_lines.append(str(parameters["text"]))
+        message = "\n".join(message_lines)
+
+        if template == "message":
+            message = f"{title}\n{message}"
+            result.pop("title")
+
+    elif template == "discord":
+        fields = [{"name": "Subject", "value": subject, "inline": False}]
+        if student:
+            fields.append({"name": "Student", "value": student, "inline": False})
+        if parameters.get("category"):
+            fields.append(
+                {"name": "Category", "value": parameters["category"], "inline": False}
+            )
+        if parameters.get("reason"):
+            fields.append(
+                {"name": "Reason", "value": parameters["reason"], "inline": False}
+            )
+        if parameters.get("date"):
+            fields.append(
+                {"name": "Date", "value": str(parameters["date"]), "inline": False}
+            )
+        if parameters.get("text"):
+            fields.append(
+                {"name": "Text", "value": parameters["text"], "inline": False}
+            )
+
+        data = {
+            "embed": {
+                "title": "Classreg: " + subject,
+                "description": entry_title,
+                "color": 16750848,
+                "author": {
+                    "name": "WebUntis",
+                    "url": "https://www.home-assistant.io",
+                    "icon_url": "https://brands.home-assistant.io/webuntis/icon.png",
+                },
+                "fields": fields,
+            }
+        }
+
+    result["message"] = message
+
+    return result, data
+
+
 def get_changes(change, lesson, lesson_old, server):
 
     changes = {"change": change}
