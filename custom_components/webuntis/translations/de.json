@@ -85,6 +85,7 @@
           "filter": "Filter",
           "calendar": "Kalender",
           "lesson": "Stunden-Darstellung",
+          "classreg": "Klassenbuch",
           "backend": "Backend",
           "notify_menu": "Notify Menü"
         }
@@ -154,6 +155,18 @@
           "exclude_data": "Diese Option wird automatisch gesetzt, wenn der Benutzer keine Rechte hat, um das spamen von Fehlermeldungen zu vermeiden."
         }
       },
+      "classreg": {
+        "title": "Klassenbuch-Einstellungen",
+        "description": "Klassenbuch-Bemerkungen (z. B. Verspätungen, Verhaltensnotizen) abrufen und über neue Einträge benachrichtigen.",
+        "data": {
+          "classreg_enabled": "Klassenbuch-Bemerkungen aktivieren",
+          "classreg_scan_interval": "Aktualisierungsintervall"
+        },
+        "data_description": {
+          "classreg_enabled": "Fügt einen Sensor und eine Event-Entität hinzu und ermöglicht Benachrichtigungen über neue Bemerkungen.",
+          "classreg_scan_interval": "Wie oft nach neuen Klassenbuch-Bemerkungen gesucht wird, unabhängig vom normalen Aktualisierungsintervall."
+        }
+      },
       "edit_notify_service": {
         "title": "Notify Menü",
         "description": "füge oder bearbeite einen Benachrichtigungs-Dienst",
@@ -186,6 +199,7 @@
     "notify_options": {
       "options": {
         "homework": "Hausaufgaben hinzugefügt",
+        "classreg": "Neue Klassenbuch-Bemerkung",
         "code": "Stunden-Status Änderung",
         "rooms": "Raum Änderung",
         "teachers": "Lehrer Änderung",
@@ -329,6 +343,9 @@
       },
       "today_school_end": {
         "name": "Heutiges Schulende"
+      },
+      "classreg": {
+        "name": "Klassenbuch"
       }
     },
     "calendar": {
@@ -362,6 +379,16 @@
           "event_type": {
             "state": {
               "homework": "Hausaufgabe hinzugefügt"
+            }
+          }
+        }
+      },
+      "new_classreg_entry": {
+        "name": "Neuer Klassenbuch-Eintrag",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "classreg": "Neue Klassenbuch-Bemerkung"
             }
           }
         }

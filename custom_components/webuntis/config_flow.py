@@ -556,6 +556,7 @@ OPTIONS_MENU = [
     "filter",
     "calendar",
     "lesson",
+    "classreg",
     "notify_menu",
     "backend",
 ]
@@ -847,6 +848,43 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                             multiple=True,
                             mode=selector.SelectSelectorMode.DROPDOWN,
                         ),
+                    ),
+                }
+            ),
+            errors=errors,
+        )
+
+    async def async_step_classreg(
+        self,
+        user_input: dict[str, str] = None,
+        errors: dict[str, Any] | None = None,
+    ) -> FlowResult:
+        """Manage the classreg (class register remarks) options."""
+        if user_input is not None:
+            return await self.save(user_input)
+        return self.async_show_form(
+            step_id="classreg",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        "classreg_enabled",
+                        default=self._config_entry.options.get(
+                            "classreg_enabled", False
+                        ),
+                    ): selector.BooleanSelector(),
+                    vol.Required(
+                        "classreg_scan_interval",
+                        default=self._config_entry.options.get(
+                            "classreg_scan_interval", 3
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=1,
+                            max=15,
+                            step=1,
+                            unit_of_measurement="minutes",
+                            translation_key="classreg_scan_interval",
+                        )
                     ),
                 }
             ),

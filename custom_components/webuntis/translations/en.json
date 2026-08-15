@@ -85,6 +85,7 @@
           "filter": "Filter",
           "calendar": "Calendar",
           "lesson": "Lesson Display",
+          "classreg": "Class Register",
           "backend": "Backend",
           "notify_menu": "Notify Menu"
         }
@@ -154,6 +155,18 @@
           "exclude_data": "This option is set automatically if the user has no rights, to prevent error spamming."
         }
       },
+      "classreg": {
+        "title": "Class Register Settings",
+        "description": "Fetch class register remarks (e.g. late arrivals, behaviour notes) and notify about new entries.",
+        "data": {
+          "classreg_enabled": "Enable class register remarks",
+          "classreg_scan_interval": "Update interval"
+        },
+        "data_description": {
+          "classreg_enabled": "Adds a sensor and event entity, and allows notifying about new remarks.",
+          "classreg_scan_interval": "How often to check for new class register remarks, independent of the main update interval."
+        }
+      },
       "edit_notify_service": {
         "title": "Notify Menu",
         "description": "add or edit a notify service",
@@ -186,6 +199,7 @@
     "notify_options": {
       "options": {
         "homework": "Homework added",
+        "classreg": "New class register remark",
         "code": "Lesson status changed",
         "rooms": "Room changed",
         "teachers": "Teacher changed",
@@ -330,6 +344,9 @@
       },
       "today_school_end": {
         "name": "Today's School End"
+      },
+      "classreg": {
+        "name": "Class Register"
       }
     },
     "calendar": {
@@ -363,6 +380,16 @@
           "event_type": {
             "state": {
               "homework": "Homework added"
+            }
+          }
+        }
+      },
+      "new_classreg_entry": {
+        "name": "New Class Register Entry",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "classreg": "New class register remark"
             }
           }
         }
