@@ -73,6 +73,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     await server.async_update()
+    if server.classreg_enabled and server.timetable_source != "teacher":
+        await server.async_update_classreg()
     server.start_periodic_update()
 
     # Register update listener.
